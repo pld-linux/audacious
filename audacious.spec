@@ -153,7 +153,7 @@ Summary(pl.UTF-8):	Pliki nagłówkowe graficznego interfejsu GTK+ odtwarzacza mu
 Group:		X11/Development/Libraries
 Requires:	%{name}-devel%{?_isa} = %{version}-%{release}
 Requires:	%{name}-libs-gtk%{?_isa} = %{version}-%{release}
-Requires:	gtk+2-devel%{?_isa} >= 3.22
+Requires:	gtk+3-devel%{?_isa} >= 3.22
 Requires:	pango-devel%{?_isa} >= 1:1.20
 
 %description libs-gtk-devel
