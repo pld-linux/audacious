@@ -1,3 +1,4 @@
+#
 # Conditional build:
 %bcond_without	gtk	# GTK+3 support
 %bcond_without	qt	# Qt6 support
@@ -13,7 +14,18 @@ Group:		X11/Applications/Sound
 Source0:	https://distfiles.audacious-media-player.org/%{name}-%{version}.tar.bz2
 # Source0-md5:	5ebf8bfbf1ed4baba0fd90b489c9c569
 URL:		https://audacious-media-player.org/
+BuildRequires:	gcc >= 5:3.2
 BuildRequires:	meson >= 0.57
+BuildRequires:	gettext-tools >= 0.18.1
+BuildRequires:	glib2-devel >= 1:2.36
+%{?with_gtk:BuildRequires:	gtk+3-devel >= 3.24}
+BuildRequires:	libarchive-devel
+# -std=gnu++11 is minimum, -std=gnu++17 preferred
+BuildRequires:	libstdc++-devel >= 6:4.7
+%{?with_gtk:BuildRequires:	pango-devel >= 1:1.20}
+BuildRequires:	pkgconfig
+BuildRequires:  rpmbuild(macros) >= 1.726
+BuildRequires:	sed >= 4.0
 %if %{with qt}
 BuildRequires:	Qt6Core-devel >= 6.0
 BuildRequires:	Qt6Gui-devel >= 6.0
@@ -21,21 +33,11 @@ BuildRequires:	Qt6Svg-devel >= 6.0
 BuildRequires:	Qt6Widgets-devel >= 6.0
 BuildRequires:	qt6-build >= 6.0
 %endif
-BuildRequires:	gettext-tools >= 0.18.1
-BuildRequires:	glib2-devel >= 1:2.36
-%{?with_gtk:BuildRequires:	gtk+3-devel >= 3.24}
-BuildRequires:	libguess-devel >= 1.2
-# -std=gnu++11 is minimum, -std=gnu++17 preferred
-BuildRequires:	libstdc++-devel >= 6:4.7
-%{?with_gtk:BuildRequires:	pango-devel >= 1:1.20}
-BuildRequires:	pkgconfig
-BuildRequires:  rpmbuild(macros) >= 1.726
-BuildRequires:	sed >= 4.0
 Requires(post,postun):	desktop-file-utils
-Requires:	%{name}-libs = %{version}-%{release}
+Requires:	%{name}-libs%{?_isa} = %{version}-%{release}
 Requires:	audacious-output-plugin
-Suggests:	audacious-general-gtkui = %{version}-%{release}
-Suggests:	audacious-general-qtui = %{version}-%{release}
+Suggests:	audacious-general-gtkui%{?_isa} = %{version}-%{release}
+Suggests:	audacious-general-qtui%{?_isa} = %{version}-%{release}
 Obsoletes:	audacious-container-mms < 1.4
 Obsoletes:	audacious-container-stdio < 1.4
 Obsoletes:	audacious-effect-mixdown < 3.1
@@ -93,9 +95,8 @@ Summary:	Audacious media player libraries
 Summary(hu.UTF-8):	Audacious médialejátszó könyvtár
 Summary(pl.UTF-8):	Biblioteki odtwarzacza multimedialnego Audacious
 Group:		Libraries
-%{?with_qt:Requires:	Qt6Core >= 6.0}
-Requires:	glib2 >= 1:2.32
-Requires:	libguess >= 1.2
+%{?with_qt:Requires:	Qt6Core%{?_isa} >= 6.0}
+Requires:	glib2%{?_isa} >= 1:2.32
 Obsoletes:	beep-media-player-libs < 1
 Obsoletes:	bmp-libs < 1
 
@@ -113,8 +114,9 @@ Summary:	Header files for Audacious media player
 Summary(hu.UTF-8):	Az audacious fejlécfájljai
 Summary(pl.UTF-8):	Pliki nagłówkowe odtwarzacza multimedialnego Audacious
 Group:		Development/Libraries
-Requires:	%{name}-libs = %{version}-%{release}
-Requires:	glib2-devel >= 1:2.32
+Requires:	%{name}-libs%{?_isa} = %{version}-%{release}
+Requires:	glib2-devel%{?_isa} >= 1:2.32
+Requires:	libarchive-devel
 Obsoletes:	beep-media-player-devel < 1
 Obsoletes:	beep-media-player-static < 1
 Obsoletes:	bmp-devel < 1
@@ -134,9 +136,9 @@ multimedialnego Audacious.
 Summary:	Audacious GTK+ GUI library
 Summary(pl.UTF-8):	Biblioteka graficznego interfejsu GTK+ odtwarzacza multimedialnego Audacious
 Group:		X11/Libraries
-Requires:	%{name}-libs = %{version}-%{release}
-Requires:	gtk+3 >= 3.22
-Requires:	pango >= 1:1.20
+Requires:	%{name}-libs%{?_isa} = %{version}-%{release}
+Requires:	gtk+3%{?_isa} >= 3.22
+Requires:	pango%{?_isa} >= 1:1.20
 
 %description libs-gtk
 Audacious GTK+ GUI library.
@@ -149,10 +151,10 @@ Audacious.
 Summary:	Header files for Audacious GTK+ GUI library
 Summary(pl.UTF-8):	Pliki nagłówkowe graficznego interfejsu GTK+ odtwarzacza multimedialnego Audacious
 Group:		X11/Development/Libraries
-Requires:	%{name}-devel = %{version}-%{release}
-Requires:	%{name}-libs-gtk = %{version}-%{release}
-Requires:	gtk+2-devel >= 3.22
-Requires:	pango-devel >= 1:1.20
+Requires:	%{name}-devel%{?_isa} = %{version}-%{release}
+Requires:	%{name}-libs-gtk%{?_isa} = %{version}-%{release}
+Requires:	gtk+2-devel%{?_isa} >= 3.22
+Requires:	pango-devel%{?_isa} >= 1:1.20
 
 %description libs-gtk-devel
 Header files for Audacious GTK+ GUI library.
@@ -165,9 +167,9 @@ multimedialnego Audacious.
 Summary:	Audacious Qt GUI library
 Summary(pl.UTF-8):	Biblioteka graficznego interfejsu Qt odtwarzacza multimedialnego Audacious
 Group:		X11/Libraries
-Requires:	%{name}-libs = %{version}-%{release}
-Requires:	Qt6Gui >= 6.0
-Requires:	Qt6Widgets >= 6.0
+Requires:	%{name}-libs%{?_isa} = %{version}-%{release}
+Requires:	Qt6Gui%{?_isa} >= 6.0
+Requires:	Qt6Widgets%{?_isa} >= 6.0
 
 %description libs-qt
 Audacious Qt GUI library.
@@ -180,10 +182,10 @@ Audacious.
 Summary:	Header files for Audacious Qt GUI library
 Summary(pl.UTF-8):	Pliki nagłówkowe graficznego interfejsu Qt odtwarzacza multimedialnego Audacious
 Group:		X11/Development/Libraries
-Requires:	%{name}-devel = %{version}-%{release}
-Requires:	%{name}-libs-qt = %{version}-%{release}
-Requires:	Qt6Gui-devel >= 6.0
-Requires:	Qt6Widgets-devel >= 6.0
+Requires:	%{name}-devel%{?_isa} = %{version}-%{release}
+Requires:	%{name}-libs-qt%{?_isa} = %{version}-%{release}
+Requires:	Qt6Gui-devel%{?_isa} >= 6.0
+Requires:	Qt6Widgets-devel%{?_isa} >= 6.0
 
 %description libs-qt-devel
 Header files for Audacious Qt GUI library.
@@ -197,9 +199,11 @@ Audacious.
 
 %build
 %meson \
+	--default-library=shared \
+	-Dbuildstamp="PLD Linux" \
 	%{!?with_gtk:-Dgtk=false} \
-	%{!?with_qt:-Dqt=false} \
-	-Dbuildstamp="PLD Linux"
+	-Dlibarchive=true \
+	%{!?with_qt:-Dqt=false}
 
 %meson_build
 
@@ -217,8 +221,6 @@ install -d $RPM_BUILD_ROOT%{_libdir}/%{name}/{Container,Effect,General,Input,Out
 %{__mv} $RPM_BUILD_ROOT%{_localedir}/pt{_PT,}
 # outdated version of sr
 %{__rm} -r $RPM_BUILD_ROOT%{_localedir}/sr_RS
-
-%{__rm} $RPM_BUILD_ROOT%{_libdir}/*.a
 
 %find_lang %{name}
 
